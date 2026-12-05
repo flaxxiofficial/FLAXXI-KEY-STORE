@@ -2,5 +2,12 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "backend-flaxxi",
   "main": "src/index.js",
-  "compatibility_date": "2026-12-05"
+  "compatibility_date": "2026-12-05",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "flaxxi-db",
+      "database_id": "YAHAN_APNA_ASLI_DATABASE_ID_DALEIN"
+    }
+  ]
 }
