@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "backend-flaxxi",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-05",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "flaxxi-db",
+      "database_id": "24ebaf89-ea0b-4cdb-b9b5-280fde986c33"
+    }
+  ]
+}
