@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLAXXI CLOUD | Admin Panel</title>
+<style>
+:root {
+  --bg:#07110c;
+  --panel:#0d1c13;
+  --panel2:#10251a;
+  --green:#16e879;
+  --green2:#00b85c;
+  --text:#eafff1;
+  --muted:#91aa99;
+  --border:#1b3d29;
+  --red:#ff6262;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:radial-gradient(ellipse at top,#12351f 0%,#07110c 55%);
+  color:var(--text);font-family:Arial,sans-serif;min-height:100vh
+}
+button,input,select{font:inherit}
+button{
+  border:0;border-radius:10px;padding:12px 16px;
+  background:linear-gradient(135deg,var(--green),var(--green2));
+  color:#031108;font-weight:800;cursor:pointer
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,select{
+  width:100%;padding:13px;margin:7px 0 13px;
+  color:var(--text);background:#07150d;
+  border:1px solid var(--border);border-radius:10px;outline:none
+}
+input:focus,select:focus{border-color:var(--green)}
+label{font-size:13px;color:var(--muted)}
+.login-wrap{
+  min-height:100vh;display:grid;place-items:center;padding:20px
+}
+.login-card{
+  width:100%;max-width:410px;background:rgba(13,28,19,.96);
+  border:1px solid var(--border);border-radius:22px;padding:28px;
+  box-shadow:0 0 45px #00e87916
+}
+.logo{font-size:27px;font-weight:900;letter-spacing:2px;color:var(--green)}
+.logo span{color:white}
+.subtitle{color:var(--muted);font-size:13px;margin:8px 0 25px}
+.hidden{display:none!important}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+  width:245px;background:#09170f;border-right:1px solid var(--border);
+  padding:22px 15px;flex-shrink:0
+}
+.brand{padding:5px 10px 25px}
+.brand small{display:block;color:var(--muted);margin-top:6px}
+.nav button{
+  width:100%;display:block;text-align:left;margin:5px 0;
+  color:#c9dfd0;background:transparent;font-weight:600
+}
+.nav button.active,.nav button:hover{background:#123622;color:var(--green)}
+.main{flex:1;min-width:0;padding:25px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:25px}
+.topbar h1{font-size:23px;margin:0}
+.user-tag{color:var(--green);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{
+  background:linear-gradient(145deg,#10251a,#0b1911);
+  border:1px solid var(--border);border-radius:16px;padding:18px;
+  margin-bottom:16px
+}
+.stat small{color:var(--muted)}
+.stat h2{font-size:28px;margin:12px 0 0;color:var(--green)}
+.section-title{font-size:18px;margin:0 0 17px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th,td{text-align:left;padding:13px 10px;border-bottom:1px solid var(--border);font-size:13px}
+th{color:var(--green);font-weight:700}
+td{color:#d8e9dd}
+.small-btn{padding:7px 10px;font-size:12px}
+.danger{background:#4a1717;color:#ffb1b1}
+.notice{padding:12px;border-radius:10px;background:#10251a;color:var(--muted);font-size:13px;margin:12px 0}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+background:#143c25;border:1px solid var(--green);padding:12px 18px;
+border-radius:12px;display:none;z-index:20;max-width:90%;font-size:13px}
+.empty{color:var(--muted);padding:18px;text-align:center}
+@media(max-width:850px){
+ .layout{display:block}
+ .sidebar{width:100%;padding:12px;border-right:0;border-bottom:1px solid var(--border)}
+ .brand{padding:5px 8px 12px}
+ .nav{display:flex;overflow-x:auto;gap:5px}
+ .nav button{white-space:nowrap;width:auto;margin:0;padding:10px}
+ .main{padding:16px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:480px){.form-grid{grid-template-columns:1fr}.topbar h1{font-size:19px}}
+</style>
+</head>
+<body>
+
+<div id="loginScreen" class="login-wrap">
+  <div class="login-card">
+    <div class="logo">FLAXXI <span>CLOUD</span></div>
+    <div class="subtitle">ADMIN CONTROL CENTER</div>
+    <form id="loginForm">
+      <label>Admin Username</label>
+      <input id="username" autocomplete="username" placeholder="Enter admin username" required>
+      <label>Admin Password</label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="Enter password" required>
+      <button id="loginBtn" style="width:100%;margin-top:10px">SECURE LOGIN</button>
+    </form>
+    <div class="notice">Authorized administrators only.</div>
+  </div>
+</div>
+
+<div id="app" class="layout hidden">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">FLAXXI <span>CLOUD</span></div>
+      <small>ADMIN CONTROL CENTER</small>
+    </div>
+    <nav class="nav">
+      <button class="active" data-page="dashboard">▦ Dashboard</button>
+      <button data-page="resellers">♙ Resellers</button>
+      <button data-page="keys">⌑ License Keys</button>
+      <button data-page="plans">◇ Plans</button>
+      <button id="logoutBtn" class="danger">↪ Logout</button>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <h1 id="pageTitle">Dashboard</h1>
+      <div class="user-tag" id="adminName">ADMIN</div>
+    </div>
+
+    <section id="dashboardPage">
+      <div class="grid">
+        <div class="card stat"><small>Total Plans</small><h2 id="statPlans">—</h2></div>
+        <div class="card stat"><small>Total Resellers</small><h2 id="statResellers">—</h2></div>
+        <div class="card stat"><small>Total Keys</small><h2 id="statKeys">—</h2></div>
+        <div class="card stat"><small>Active Keys</small><h2 id="statActive">—</h2></div>
+      </div>
+      <div class="card">
+        <h3 class="section-title">System Overview</h3>
+        <p id="systemStatus" class="notice">Connecting to FLAXXI Cloud API...</p>
+        <button onclick="refreshAll()">↻ Refresh Dashboard</button>
+      </div>
+    </section>
+
+    <section id="resellersPage" class="hidden">
+      <div class="card">
+        <h3 class="section-title">Create New Reseller</h3>
+        <form id="resellerForm">
+          <div class="form-grid">
+            <div><label>Username</label><input id="rUsername" required></div>
+            <div><label>Display Name</label><input id="rName" required></div>
+            <div><label>Temporary Password</label><input id="rPassword" type="password" required></div>
+            <div><label>Email (optional)</label><input id="rEmail" type="email"></div>
+            <div><label>Commission Rate (%)</label><input id="rCommission" type="number" min="0" max="100" value="15" required></div>
+            <div><label>Key Limit</label><input id="rLimit" type="number" min="1" value="100" required></div>
+          </div>
+          <button id="createResellerBtn">+ Create Reseller</button>
+        </form>
+      </div>
+      <div class="card">
+        <h3 class="section-title">Reseller Accounts</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>ID</th><th>Username</th><th>Name</th><th>Status</th></tr></thead>
+          <tbody id="resellerRows"><tr><td colspan="4">Loading...</td></tr></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section id="keysPage" class="hidden">
+      <div class="card">
+        <h3 class="section-title">Generate License Keys</h3>
+        <form id="keyForm">
+          <label>Select Plan</label>
+          <select id="keyPlan" required><option value="">Loading plans...</option></select>
+          <label>Quantity</label>
+          <input id="keyQuantity" type="number" min="1" max="100" value="1" required>
+          <button id="generateBtn">Generate Keys</button>
+        </form>
+        <div id="generatedResult" class="notice hidden"></div>
+      </div>
+      <div class="card">
+        <h3 class="section-title">License Key Records</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>ID</th><th>Key</th><th>Plan</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="keyRows"><tr><td colspan="5">Loading...</td></tr></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section id="plansPage" class="hidden">
+      <div class="card">
+        <h3 class="section-title">Available Plans</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>ID</th><th>Plan</th><th>Duration</th><th>Price</th><th>Commission</th></tr></thead>
+          <tbody id="planRows"><tr><td colspan="5">Loading...</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="notice">Plans are loaded from your existing Cloudflare D1 database.</div>
+    </section>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const API = "https://backend-flaxxi.flaxxiofficial.workers.dev";
+let token = sessionStorage.getItem("flaxxi_admin_token") || "";
+let plans = [], resellers = [], keys = [];
+
+function toast(message){
+  const el=document.getElementById("toast");
+  el.textContent=message;el.style.display="block";
+  setTimeout(()=>el.style.display="none",3500);
+}
+function getArray(data,key){
+  if(Array.isArray(data)) return data;
+  if(Array.isArray(data[key])) return data[key];
+  return [];
+}
+async function request(path, options={}){
+  const headers={"Content-Type":"application/json",...(options.headers||{})};
+  if(token) headers.Authorization="Bearer "+token;
+  const response=await fetch(API+path,{...options,headers});
+  let data={};
+  try{data=await response.json()}catch(e){}
+  if(!response.ok || data.success===false){
+    throw new Error(data.message || "Request failed ("+response.status+")");
+  }
+  return data;
+}
+function showApp(user){
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  document.getElementById("adminName").textContent=user?.username || "ADMIN";
+}
+function showLogin(){
+  document.getElementById("app").classList.add("hidden");
+  document.getElementById("loginScreen").classList.remove("hidden");
+}
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const btn=document.getElementById("loginBtn");
+  btn.disabled=true;btn.textContent="PLEASE WAIT...";
+  try{
+    const data=await request("/api/auth/login",{
+      method:"POST",
+      body:JSON.stringify({
+        username:document.getElementById("username").value.trim(),
+        password:document.getElementById("password").value,
+        role:"admin"
+      })
+    });
+    if(!data.token) throw new Error("Login response did not contain a token");
+    token=data.token;
+    sessionStorage.setItem("flaxxi_admin_token",token);
+    showApp(data.user);
+    toast("Admin login successful");
+    await refreshAll();
+  }catch(err){toast(err.message)}
+  finally{btn.disabled=false;btn.textContent="SECURE LOGIN"}
+});
+
+async function checkSession(){
+  if(!token){showLogin();return}
+  try{
+    const data=await request("/api/auth/me");
+    const user=data.user || data;
+    if(user.role && user.role!=="admin") throw new Error("Admin account required");
+    showApp(user);
+    await refreshAll();
+  }catch(e){
+    token="";sessionStorage.removeItem("flaxxi_admin_token");showLogin();
+  }
+}
+
+document.getElementById("logoutBtn").addEventListener("click",async()=>{
+  try{await request("/api/auth/logout",{method:"POST",body:"{}"})}catch(e){}
+  token="";sessionStorage.removeItem("flaxxi_admin_token");
+  showLogin();toast("Logged out");
+});
+
+document.querySelectorAll(".nav button[data-page]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".nav button[data-page]").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    const page=btn.dataset.page;
+    ["dashboard","resellers","keys","plans"].forEach(p=>
+      document.getElementById(p+"Page").classList.toggle("hidden",p!==page)
+    );
+    document.getElementById("pageTitle").textContent=
+      page.charAt(0).toUpperCase()+page.slice(1);
+    if(page==="resellers") loadResellers();
+    if(page==="keys") loadKeys();
+    if(page==="plans") loadPlans();
+  });
+});
+
+async function loadPlans(){
+  const data=await request("/api/plans");
+  plans=getArray(data,"plans");
+  document.getElementById("statPlans").textContent=plans.length;
+  document.getElementById("planRows").innerHTML=plans.length?plans.map(p=>`
+    <tr><td>${p.id}</td><td>${escapeHTML(p.name)}</td>
+    <td>${p.duration_days} days</td><td>${p.price}</td>
+    <td>${p.reseller_commission_rate ?? "—"}%</td></tr>`).join("")
+    :'<tr><td colspan="5">No plans found</td></tr>';
+  document.getElementById("keyPlan").innerHTML=
+    '<option value="">Choose a plan</option>'+plans.map(p=>
+      `<option value="${p.id}">${escapeHTML(p.name)} — ${p.price}</option>`
+    ).join("");
+}
+async function loadResellers(){
+  const data=await request("/api/resellers");
+  resellers=getArray(data,"resellers");
+  document.getElementById("statResellers").textContent=resellers.length;
+  document.getElementById("resellerRows").innerHTML=resellers.length?
+    resellers.map(r=>`<tr><td>${r.id}</td><td>${escapeHTML(r.username)}</td>
+    <td>${escapeHTML(r.display_name || r.full_name || "—")}</td>
+    <td>${Number(r.is_active)===1?"Active":"Inactive"}</td></tr>`).join("")
+    :'<tr><td colspan="4">No resellers created yet</td></tr>';
+}
+async function loadKeys(){
+  const data=await request("/api/keys");
+  keys=getArray(data,"keys");
+  document.getElementById("statKeys").textContent=keys.length;
+  document.getElementById("statActive").textContent=
+    keys.filter(k=>k.status==="active").length;
+  document.getElementById("keyRows").innerHTML=keys.length?
+    keys.map(k=>`<tr><td>${k.id}</td><td>${escapeHTML(k.key_code)}</td>
+    <td>${k.plan_id}</td><td>${escapeHTML(k.status)}</td>
+    <td>${Number(k.is_blocked)===1?"Blocked":
+      `<button class="small-btn danger" onclick="blockKey(${Number(k.id)})">Block</button>`}</td></tr>`
+    ).join("")
+    :'<tr><td colspan="5">No keys generated yet</td></tr>';
+}
+async function refreshAll(){
+  try{
+    document.getElementById("systemStatus").textContent="Checking API and loading data...";
+    await loadPlans();
+    await loadResellers();
+    await loadKeys();
+    document.getElementById("systemStatus").textContent=
+      "Connected. Plans, resellers and license keys loaded successfully.";
+  }catch(e){
+    document.getElementById("systemStatus").textContent="API Error: "+e.message;
+    toast(e.message);
+  }
+}
+document.getElementById("resellerForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const btn=document.getElementById("createResellerBtn");
+  btn.disabled=true;
+  try{
+    await request("/api/resellers",{
+      method:"POST",
+      body:JSON.stringify({
+        username:document.getElementById("rUsername").value.trim(),
+        display_name:document.getElementById("rName").value.trim(),
+        password:document.getElementById("rPassword").value,
+        email:document.getElementById("rEmail").value.trim(),
+        commission_rate:Number(document.getElementById("rCommission").value),
+        key_limit:Number(document.getElementById("rLimit").value)
+      })
+    });
+    e.target.reset();toast("Reseller created");
+    await loadResellers();
+  }catch(err){toast(err.message)}
+  finally{btn.disabled=false}
+});
+document.getElementById("keyForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const btn=document.getElementById("generateBtn");
+  btn.disabled=true;
+  try{
+    const data=await request("/api/keys/generate",{
+      method:"POST",
+      body:JSON.stringify({
+        plan_id:Number(document.getElementById("keyPlan").value),
+        quantity:Number(document.getElementById("keyQuantity").value)
+      })
+    });
+    const result=document.getElementById("generatedResult");
+    result.classList.remove("hidden");
+    const generated=data.keys || data.generated_keys || [];
+    result.textContent=generated.length?
+      "Generated keys: "+generated.map(k=>typeof k==="string"?k:(k.key_code||k.key||"")).join(", "):
+      (data.message || "Key generation completed. Refresh the key list.");
+    toast("Key generation request completed");
+    await loadKeys();
+  }catch(err){toast(err.message)}
+  finally{btn.disabled=false}
+});
+async function blockKey(id){
+  if(!confirm("Are you sure you want to block this key?"))return;
+  try{
+    await request("/api/keys/"+id+"/block",{method:"PUT",body:"{}"});
+    toast("Key blocked");await loadKeys();
+  }catch(e){toast(e.message)}
+}
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+checkSession();
+</script>
+</body>
+  </html>
